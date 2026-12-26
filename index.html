@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14">
+<title>NITRO SCANNER</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263248;--blue:#5685ff;--muted:#91a0b8;--green:#66d6a1;--red:#ff8585;--gold:#f5c66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2d57 0,transparent 48%),var(--bg);color:#eef3ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:26px 16px 54px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.brand{font-weight:900;letter-spacing:1.5px;font-size:20px}.brand span{color:var(--blue)}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:11px}
+.hero{text-align:center;margin:28px 0}.hero h1{font-size:clamp(30px,7vw,50px);margin:0 0 8px;letter-spacing:1px}.hero h1 b{color:var(--blue)}.hero p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:15px}.card{background:linear-gradient(160deg,#151f32,#0f1625);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 16px 45px #0003}.card h2{font-size:16px;margin:0 0 13px}
+textarea{width:100%;min-height:205px;resize:vertical;background:#080e1a;border:1px solid #2b3a55;border-radius:11px;padding:13px;color:#edf3ff;font:13px ui-monospace,monospace;outline:none}textarea:focus{border-color:var(--blue)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.btn{border:1px solid #34445f;background:#19263c;color:#edf3ff;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#3868e8,#7656e9);border:0}.btn:disabled{opacity:.45;cursor:not-allowed}input[type=file]{display:none}.hint{color:var(--muted);font-size:12px;line-height:1.6;margin:11px 0 0}
+.notice{border:1px solid #5c4b27;background:#2a2112;color:#f5d99d;border-radius:12px;padding:12px 13px;font-size:12px;line-height:1.6;margin-bottom:15px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:12px;border:1px solid var(--line);border-radius:11px;background:#0b1220}.stat strong{display:block;font-size:25px}.stat small{color:var(--muted)}.blue{color:#7da0ff}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.results{margin-top:15px}.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.filters{display:flex;flex-wrap:wrap;gap:7px}.filter{border:1px solid var(--line);background:#0b1220;color:#aebbd1;padding:7px 10px;border-radius:9px;font-size:12px;cursor:pointer}.filter.active{border-color:var(--blue);color:#fff;background:#1b2b4c}.tablewrap{overflow:auto;max-height:380px;border:1px solid var(--line);border-radius:11px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid #253149;white-space:nowrap}th{color:#aebbd1;background:#121d30;position:sticky;top:0}td:first-child{max-width:460px;overflow:hidden;text-overflow:ellipsis}.tag{padding:4px 8px;border-radius:20px;font-size:11px;background:#1b2b48;color:#a9c1ff}.tag.good{background:#123329;color:#8be0b8}.tag.bad{background:#3a2028;color:#ffaaaa}.tag.warn{background:#3a301c;color:#f5d99d}.empty{color:var(--muted);text-align:center;padding:26px}footer{text-align:center;color:#77869e;font-size:12px;margin-top:19px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.hero{margin-top:20px}.card{padding:14px}.pill{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">NITRO <span>SCANNER</span></div><div class="pill">BULK LINK ORGANIZER</div></div>
+ <section class="hero"><h1>LINK <b>SCANNER</b></h1><p>Organize and inspect Discord gift-link formats in bulk.</p></section>
+ <div class="notice"><strong>Important:</strong> This tool checks URL format only. It cannot confirm whether a Nitro gift is active, unused, expired, or redeemable. Discord does not provide a public bulk gift-status checker. No links are sent to any server.</div>
+ <section class="grid">
+  <div class="card">
+   <h2>Paste your gift links</h2>
+   <textarea id="input" placeholder="Paste one Discord gift URL per line..."></textarea>
+   <div class="actions">
+    <button class="btn primary" id="scan">Scan links</button>
+    <label class="btn" for="file">Upload TXT</label><input id="file" type="file" accept=".txt,text/plain">
+    <button class="btn" id="clear">Clear all</button>
+   </div>
+   <p class="hint">Runs locally in your browser. Recognized format means the URL matches a known Discord gift-link pattern—not that the gift works.</p>
+  </div>
+  <div class="card">
+   <h2>Scan overview</h2>
+   <div class="stats">
+    <div class="stat"><strong id="total">0</strong><small>Total lines</small></div>
+    <div class="stat"><strong id="unique" class="blue">0</strong><small>Unique links</small></div>
+    <div class="stat"><strong id="valid" class="green">0</strong><small>Recognized format</small></div>
+    <div class="stat"><strong id="invalid" class="red">0</strong><small>Invalid format</small></div>
+    <div class="stat"><strong id="dupes" class="gold">0</strong><small>Duplicates</small></div>
+    <div class="stat"><strong id="manual" class="gold">0</strong><small>Needs manual check</small></div>
+   </div>
+   <div class="actions">
+    <button class="btn" id="exportTxt">Export TXT</button>
+    <button class="btn" id="exportCsv">Export CSV</button>
+   </div>
+  </div>
+ </section>
+ <section class="card results">
+  <div class="toolbar"><h2 style="margin:0">Results</h2><div class="filters">
+   <button class="filter active" data-filter="All">All</button>
+   <button class="filter" data-filter="Recognized format">Recognized</button>
+   <button class="filter" data-filter="Invalid format">Invalid</button>
+   <button class="filter" data-filter="Duplicate">Duplicates</button>
+  </div></div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Link</th><th>Format</th><th>Gift status</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">No results yet. Paste links and tap Scan links.</td></tr></tbody></table></div>
+ </section>
+ <footer>NITRO SCANNER · Local browser processing · No gift redemption · No links uploaded</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let results=[],activeFilter="All";
+function inspect(raw){
+ const s=raw.trim();let u;
+ try{u=new URL(s)}catch{return {link:s,status:"Invalid format",note:"Not a valid URL",gift:"Not checked"}}
+ const host=u.hostname.toLowerCase();
+ const hostOK=host==="discord.gift"||host==="discord.com"||host==="www.discord.com";
+ const pathOK=(host==="discord.gift"&&/^\/[A-Za-z0-9_-]{8,}$/.test(u.pathname))||
+ ((host==="discord.com"||host==="www.discord.com")&&/^\/gifts\/[A-Za-z0-9_-]{8,}$/.test(u.pathname));
+ const ok=u.protocol==="https:"&&hostOK&&pathOK;
+ return {link:s,status:ok?"Recognized format":"Invalid format",note:ok?"Matches a Discord gift URL pattern":"Does not match the expected HTTPS gift URL pattern",gift:"Not checked"};
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function scan(){
+ const lines=$("input").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),seen=new Set();let dupes=0;
+ results=lines.map(line=>{const key=line.toLowerCase();if(seen.has(key)){dupes++;return {link:line,status:"Duplicate",note:"Repeated URL",gift:"Not checked"}}seen.add(key);return inspect(line)});
+ const unique=results.filter(x=>x.status!=="Duplicate"),valid=unique.filter(x=>x.status==="Recognized format").length,invalid=unique.length-valid;
+ $("total").textContent=lines.length;$("unique").textContent=seen.size;$("valid").textContent=valid;$("invalid").textContent=invalid;$("dupes").textContent=dupes;$("manual").textContent=valid;
+ render();
+}
+function render(){
+ const shown=results.filter(r=>activeFilter==="All"||r.status===activeFilter);
+ $("rows").innerHTML=shown.length?shown.map((r)=>{let cls=r.status==="Recognized format"?"good":r.status==="Invalid format"?"bad":"warn";return `<tr><td>${results.indexOf(r)+1}</td><td title="${esc(r.link)}">${esc(r.link)}</td><td><span class="tag ${cls}">${esc(r.status)}</span></td><td><span class="tag warn">${esc(r.gift)}</span></td></tr>`}).join(""):'<tr><td colspan="4" class="empty">No matching results.</td></tr>';
+}
+function download(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("scan").onclick=scan;
+$("clear").onclick=()=>{$("input").value="";results=[];activeFilter="All";document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="All"));["total","unique","valid","invalid","dupes","manual"].forEach(x=>$(x).textContent="0");render()};
+$("file").onchange=async e=>{const f=e.target.files[0];if(f)$("input").value=await f.text();e.target.value=""};
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("exportTxt").onclick=()=>{if(!results.length)return alert("Scan links first.");download("nitro-scan-results.txt",results.map(r=>`${r.status}\t${r.link}\tGift status: ${r.gift}`).join("\n"),"text/plain")};
+$("exportCsv").onclick=()=>{if(!results.length)return alert("Scan links first.");const csv=["Link,Format,Gift status",...results.map(r=>[r.link,r.status,r.gift].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))].join("\n");download("nitro-scan-results.csv",csv,"text/csv")};
+</script>
+</body></html>
